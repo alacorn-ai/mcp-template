@@ -1,0 +1,37 @@
+{
+  "name": "@alacorn-ai/mcp-example",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Template for Alacorn MCP server packages. Rename this package, edit alacorn-mcp.json, write your tools under src/tools/, test with `npm run test:agent`, then git push to trigger publish.",
+  "type": "module",
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "test:agent": "tsx scripts/test-with-agent.ts",
+    "prepublishOnly": "npm run typecheck && npm run build"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "restricted"
+  },
+  "files": [
+    "dist",
+    "alacorn-mcp.json",
+    "README.md"
+  ],
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.20.0",
+    "dotenv": "^17.0.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.7.4",
+    "openai": "^6.0.0",
+    "tsup": "^8.3.0",
+    "tsx": "^4.19.1",
+    "typescript": "^5.6.2"
+  }
+}

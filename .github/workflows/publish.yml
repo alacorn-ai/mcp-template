@@ -1,0 +1,53 @@
+name: Publish to GitHub Packages
+
+# Auto-publishes the package whenever a `v<version>` tag is pushed.
+# The tag must match both package.json#version and
+# alacorn-mcp.json#package.version — CI fails the version-check step
+# if they drift.
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch: {}
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          registry-url: 'https://npm.pkg.github.com'
+          scope: '@alacorn-ai'
+
+      - name: Verify tag matches package.json version
+        run: |
+          PKG_VERSION="$(node -p "require('./package.json').version")"
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          if [ "$PKG_VERSION" != "$TAG_VERSION" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $PKG_VERSION"
+            exit 1
+          fi
+
+      - name: Verify alacorn-mcp.json matches package version
+        run: |
+          PKG_VERSION="$(node -p "require('./package.json').version")"
+          MCP_VERSION="$(node -p "require('./alacorn-mcp.json').package.version")"
+          if [ "$PKG_VERSION" != "$MCP_VERSION" ]; then
+            echo "::error::alacorn-mcp.json package.version ($MCP_VERSION) does not match package.json ($PKG_VERSION)"
+            exit 1
+          fi
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

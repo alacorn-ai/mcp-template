@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "0.1",
+  "package": {
+    "name": "@alacorn-ai/mcp-example",
+    "version": "0.1.0"
+  },
+  "mcps": [
+    {
+      "id": "hello",
+      "label": "Hello MCP",
+      "description": "An example MCP — greets people. Use as a starting point for your own package.",
+      "spawn": {
+        "runtime": "node",
+        "entry": "dist/server-hello.js"
+      },
+      "needs": [
+        {
+          "key": "EXAMPLE_GREETING_LANG",
+          "kind": "enum",
+          "enumValues": ["en", "zh", "es", "fr"],
+          "label": "Default greeting language",
+          "description": "Used when the user does not specify a language in their request.",
+          "required": false,
+          "default": "en"
+        }
+      ]
+    }
+  ]
+}
